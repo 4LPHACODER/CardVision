@@ -1,0 +1,125 @@
+
+# CardVision: Technical Breakdown and AI Computation Analysis
+
+## 1. AI Model Used
+CardVision employs a **Color-Based Object Detection Model** powered by **OpenCV** and **NumPy**. 
+Instead of deep learning-based detection (like YOLO or SSD), it focuses on **color segmentation and motion tracking** through deterministic algorithms optimized for real-time analysis.
+
+### Core AI Concept:
+- The model identifies and tracks objects using **color thresholding** and **motion detection** principles.
+- The detection process leverages **HSV color space transformation**, as HSV is less sensitive to lighting variations than RGB.
+
+---
+
+## 2. Frameworks and Libraries Used
+| Framework / Library | Purpose |
+|----------------------|----------|
+| **OpenCV (cv2)** | Handles image processing, video capture, contour detection, and color masking. |
+| **NumPy** | Performs fast array operations for frame computation and pixel manipulation. |
+| **Flet** | Provides the graphical user interface (GUI) for displaying live video and detection results. |
+| **Asyncio** | Manages concurrent execution of camera frames and UI updates without blocking operations. |
+
+---
+
+## 3. Algorithm Used
+
+### 3.1 Color Detection Algorithm (HSV Thresholding)
+Each frame from the camera undergoes the following steps:
+1. Convert the image from **BGR to HSV** color space.
+2. Apply a **color range mask** to isolate the target color.
+3. Use **bitwise operations** to extract the color regions.
+4. Detect contours to identify the object’s boundaries.
+
+**Mathematical Representation:**
+```
+M(x, y) = 1, if (H_min ≤ H(x, y) ≤ H_max) and (S_min ≤ S(x, y) ≤ S_max) and (V_min ≤ V(x, y) ≤ V_max)
+M(x, y) = 0, otherwise
+```
+Where `M(x, y)` represents whether the pixel belongs to the target color region.
+
+---
+
+### 3.2 Motion Detection Algorithm (Frame Differencing)
+The system detects motion by comparing consecutive frames.
+
+**Formula:**
+```
+D_t = |I_t - I_(t-1)|
+```
+Where:  
+- `D_t` = Difference between current frame and previous frame  
+- `I_t` = Current grayscale frame  
+- `I_(t-1)` = Previous grayscale frame  
+
+Motion is considered detected when the number of changed pixels exceeds a set threshold.
+
+**Motion Status Calculation:**
+```
+Motion_Status = 1 if sum(D_t > T) > α else 0
+```
+Where `T` is the intensity threshold and `α` is the area threshold for significant movement.
+
+---
+
+### 3.3 FPS (Frames Per Second) Calculation
+The frame rate determines how smoothly the system runs in real time.
+
+**Formula:**
+```
+FPS = N_frames / (t_now - t_last)
+```
+Where:  
+- `N_frames` = Number of frames processed  
+- `t_now` = Current timestamp  
+- `t_last` = Previous timestamp  
+
+This helps monitor and optimize the system’s performance.
+
+---
+
+## 4. Calculations and Computational Flow
+
+1. **Color Space Transformation:**
+   ```
+   HSV = cv2.cvtColor(Frame, cv2.COLOR_BGR2HSV)
+   ```
+2. **Color Masking:**
+   ```
+   Mask = cv2.inRange(HSV, Lower_Color, Upper_Color)
+   ```
+3. **Contour Extraction:**
+   ```
+   Contours, _ = cv2.findContours(Mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+   ```
+4. **Motion Detection:**
+   ```
+   Frame_Diff = cv2.absdiff(Current_Frame, Previous_Frame)
+   ```
+5. **FPS Calculation:**
+   ```
+   FPS = Frame_Count / (Current_Time - Start_Time)
+   ```
+
+---
+
+## 5. Why It Works
+The combination of **color-based AI segmentation** and **motion analytics** creates a lightweight yet effective real-time detection model. 
+By avoiding complex neural networks, CardVision achieves:
+- **Low latency**
+- **High performance on CPUs**
+- **Robust color and motion tracking** without needing pre-trained datasets
+
+---
+
+## 6. Summary
+| Aspect | Description |
+|--------|--------------|
+| **AI Model** | Color-Based Detection & Motion Tracking |
+| **Algorithm** | HSV Segmentation, Frame Differencing, FPS Computation |
+| **Frameworks** | OpenCV, NumPy, Flet, Asyncio |
+| **Computation** | Real-time pixel-level analysis, contour mapping, and temporal differencing |
+
+---
+**Author:** Carl El Cedrik T. Rebosura  
+**Project:** CardVision  
+**Date:** 2025
